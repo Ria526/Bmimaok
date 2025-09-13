@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>حاسبة البُنية والتمارين + سعرات</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    @keyframes gradientBG {
+      0% {background-position:0% 50%;}
+      50% {background-position:100% 50%;}
+      100% {background-position:0% 50%;}
+    }
+
+    :root{
+      --accent1: #667eea;
+      --accent2: #764ba2;
+      --good: #38a169;
+      --bad: #e53e3e;
+      --card-bg: rgba(255,255,255,0.95);
+      --muted: #4a5568;
+    }
+
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: linear-gradient(-45deg, #a1c4fd, #c2e9fb, #fbc2eb, #fcd1d1);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      margin: 0; padding: 20px;
+      color: #1a202c;
+      transition: background 0.5s;
+      direction: rtl;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 18px;
+      color: #2d3748;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.12);
+    }
+    .container {
+      max-width: 980px;
+      margin: auto;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+      padding: 22px;
+      transition: box-shadow 0.3s;
+    }
+    .container:hover{ box-shadow: 0 12px 40px rgba(0,0,0,0.22);}
+
+    .grid { display: grid; gap: 18px; }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .cols-1 { grid-template-columns: 1fr; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,250,0.9));
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+    }
+
+    label { display:block; font-weight:700; margin-bottom:6px; color:var(--muted); }
+    input[type="number"], select {
+      width:100%;
+      padding:9px 10px;
+      border-radius:8px;
+      border:1px solid #cbd5e1;
+      font-size:15px;
+      box-sizing:border-box;
+    }
+    input[type="radio"] { margin-left:6px; transform:scale(1.05); }
+
+    .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .btn {
+      display:inline-block;
+      padding:11px 14px;
+      border-radius:10px;
+      background: linear-gradient(to right, var(--accent1), var(--accent2));
+      color:white; font-weight:800; border:none; cursor:pointer;
+      transition: transform .15s ease, opacity .15s;
+    }
+    .btn:hover{ transform:scale(1.03); }
+
+    .results {
+      margin-top: 12px;
+      padding: 14px;
+      background: #f7fafc;
+      border-radius: 10px;
+      animation: fadeIn .45s ease;
+    }
+    @keyframes fadeIn { 0%{opacity:0; transform:translateY(8px)} 100%{opacity:1; transform:none} }
+
+    .stat { margin-bottom:10px; font-size:16px; color:#243040; }
+    .stat strong { font-weight:800; margin-left:8px; }
+
+    .badge { display:inline-block; padding:6px 10px; border-radius:8px; color:white; font-weight:700; }
+    .healthy { background:var(--good); }
+    .unhealthy { background:var(--bad); }
+
+    .small { font-size:13px; color:#556577; margin-top:6px; }
+
+    /* responsive */
+    @media (max-width:900px){
+      .cols-3 { grid-template-columns: repeat(1, 1fr); }
+      .cols-2 { grid-template-columns: repeat(1, 1fr); }
+    }
+
+    /* ad/affiliate placeholder */
+    .ad-placeholder {
+      margin-top:12px;
+      padding:12px;
+      background: linear-gradient(90deg,#fff8c4,#ffe0e0);
+      border-radius:10px;
+      border:1px dashed rgba(0,0,0,0.06);
+      text-align:center;
+      color:#6b7280;
+    }
+  </style>
+</head>
+<body>
+  <h1>حاسبة البُنية والتمارين + حاسبة السعرات</h1>
+
+  <div class="container grid cols-1">
+    <!-- القسم العلوي: مدخلات BMI والتمارين -->
+    <div class="grid cols-2" style="gap:16px;">
+      <div class="card">
+        <h3 style="margin-top:0">المدخلات الأساسية</h3>
+        <div class="grid cols-2">
+          <div>
+            <label>الطول (سم)</label>
+            <input id="height" type="number" placeholder="مثال: 175">
+          </div>
+          <div>
+            <label>الوزن (كغ)</label>
+            <input id="weight" type="number" placeholder="مثال: 72">
+          </div>
+        </div>
+
+        <h4 style="margin-bottom:8px; margin-top:12px">تمارين (أقصى تكرارات)</h4>
+        <div class="grid cols-3">
+          <div>
+            <label>الضغط</label>
+            <input id="pushups" type="number" placeholder="مثال: 30">
+          </div>
+          <div>
+            <label>العقلة</label>
+            <input id="pullups" type="number" placeholder="مثال: 8">
+          </div>
+          <div>
+            <label>المعدة</label>
+            <input id="situps" type="number" placeholder="مثال: 25">
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="row">
+          <button class="btn" onclick="calculateBMIAndExercises()">احسب BMI والتمارين</button>
+          <div class="small">تلميح: اضغط لحساب النتائج فورًا</div>
+        </div>
+
+        <div id="resultsBasic" class="results" style="display:none;"></div>
+      </div>
+
+      <!-- حاسبة السعرات -->
+      <div class="card">
+        <h3 style="margin-top:0">حاسبة السعرات اليومية (BMR & TDEE)</h3>
+
+        <div class="grid cols-1">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div>
+              <label>العمر (سنوات)</label>
+              <input id="age" type="number" placeholder="مثال: 28">
+            </div>
+            <div style="min-width:140px;">
+              <label>الجنس</label>
+              <div class="row" style="align-items:center;">
+                <label><input type="radio" name="sex" value="male" checked> ذكر</label>
+                <label><input type="radio" name="sex" value="female"> أنثى</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid cols-2">
+            <div>
+              <label>الطول (سم) — لإعادة الحسب</label>
+              <input id="calHeight" type="number" placeholder="مثال: 175">
+            </div>
+            <div>
+              <label>الوزن (كغ) — لإعادة الحسب</label>
+              <input id="calWeight" type="number" placeholder="مثال: 72">
+            </div>
+          </div>
+
+          <div>
+            <label>مستوى النشاط اليومي</label>
+            <select id="activity">
+              <option value="1.2">قليل النشاط (مكتب/قليل الحركة) — 1.2</option>
+              <option value="1.375">نشاط خفيف (1-3 أيام تدريب) — 1.375</option>
+              <option value="1.55" selected>نشاط متوسط (3-5 أيام) — 1.55</option>
+              <option value="1.725">نشاط عالي (6 أيام) — 1.725</option>
+              <option value="1.9">نشاط شديد (عمل بدني/رياضي محترف) — 1.9</option>
+            </select>
+          </div>
+
+          <div>
+            <label>هدفك</label>
+            <select id="goal">
+              <option value="-0.20">إنقاص وزن (خسارة 20%)</option>
+              <option value="0">الحفاظ على الوزن (0%)</option>
+              <option value="0.15" selected>زيادة وزن (زيادة 15%)</option>
+            </select>
+            <div class="small">النسب تقريبية ويمكن تعديلها حسب الحالة.</div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <button class="btn" onclick="calculateCalories()">احسب السعرات</button>
+            <div style="margin-right:10px;color:var(--muted)">نتائج BMR وTDEE والماكروز</div>
+          </div>
+
+          <div id="resultsCalories" class="results" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- قسم أسفل: مساحات للإعلانات/روابط -->
+    <div class="card">
+      <h3 style="margin-top:0">مساحة روابط إعلانية / منتجات</h3>
+      <p class="small">يمكنك وضع رابط منتج أفلييت هنا أو شفرة إعلان AdSense. مثال سريع: روابط لمعدات تمارين منزلية أو مكملات.</p>
+      <div class="ad-placeholder">
+        <strong>مثال: اشترِ دمبل منزلي 2×5 كغ</strong><br>
+        <a href="#" style="color:var(--accent2); font-weight:700; text-decoration:none">رابط أفلييت تجريبي</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ----- وظائف BMI والتمارين -----
+    function safeNum(v){ v = parseFloat(v); return Number.isFinite(v) ? v : 0; }
+
+    function calculateBMIAndExercises(){
+      const height = safeNum(document.getElementById('height').value) / 100;
+      const weight = safeNum(document.getElementById('weight').value);
+      const pushups = safeNum(document.getElementById('pushups').value);
+      const pullups = safeNum(document.getElementById('pullups').value);
+      const situps = safeNum(document.getElementById('situps').value);
+
+      let html = "";
+
+      if(height > 0 && weight > 0){
+        const bmi = weight / (height * height);
+        let category = "", hint = "", healthy = true;
+        if(bmi < 18.5){ category = "نحافة"; hint = "الحد الطبيعي: 18.5-24.9"; healthy = false; }
+        else if(bmi < 25){ category = "وزن صحي"; }
+        else if(bmi < 30){ category = "زيادة وزن"; hint = "الحد الطبيعي: 18.5-24.9"; healthy = false; }
+        else { category = "سمنة"; hint = "الحد الطبيعي: 18.5-24.9"; healthy = false; }
+
+        html += `<div class="stat">BMI: <span class="${healthy ? 'badge healthy' : 'badge unhealthy'}">${bmi.toFixed(1)} (${category})</span> ${hint ? '<div class="small">'+hint+'</div>' : ''}</div>`;
+      } else {
+        html += `<div class="stat">أدخل الطول والوزن لحساب BMI.</div>`;
+      }
+
+      function exerciseLevel(count, type){
+        const mins = { pushups:20, pullups:5, situps:20 };
+        const min = mins[type] || 0;
+        if(!count) return `<span class="small">—</span>`;
+        if(count >= min) return `<span class="badge healthy">جيد (${count})</span>`;
+        return `<span class="badge unhealthy">غير صحي (${count}) الحد الصحي: ${min}</span>`;
+      }
+
+      html += `<div class="stat">الضغط: ${exerciseLevel(pushups,'pushups')}</div>`;
+      html += `<div class="stat">العقلة: ${exerciseLevel(pullups,'pullups')}</div>`;
+      html += `<div class="stat">المعدة: ${exerciseLevel(situps,'situps')}</div>`;
+
+      const el = document.getElementById('resultsBasic');
+      el.style.display = 'block';
+      el.innerHTML = html;
+    }
+
+    // ----- حاسبة السعرات -----
+    function calculateCalories(){
+      const age = safeNum(document.getElementById('age').value);
+      const sex = (document.querySelector('input[name="sex"]:checked') || {}).value || 'male';
+      // use the calHeight/Weight fields if provided, else fallback to main inputs
+      const height = safeNum(document.getElementById('calHeight').value) || safeNum(document.getElementById('height').value);
+      const weight = safeNum(document.getElementById('calWeight').value) || safeNum(document.getElementById('weight').value);
+      const activity = parseFloat(document.getElementById('activity').value) || 1.2;
+      const goalPct = parseFloat(document.getElementById('goal').value) || 0;
+
+      if(!age || !height || !weight){
+        const el = document.getElementById('resultsCalories');
+        el.style.display = 'block';
+        el.innerHTML = `<div class="stat">الرجاء إدخال العمر، الطول، والوزن لحساب السعرات.</div>`;
+        return;
+      }
+
+      // Mifflin-St Jeor
+      // BMR (kcal/day) = 10*weight(kg) + 6.25*height(cm) - 5*age + s
+      // s = +5 for men, -161 for women
+      const s = (sex === 'male') ? 5 : -161;
+      const bmr = 10 * weight + 6.25 * height - 5 * age + s;
+      const tdee = bmr * activity;
+      // Apply goal: negative for loss, positive for gain
+      const target = Math.round(tdee * (1 + goalPct));
+
+      // simple macro split (approx):
+      // protein: 1.6 g per kg bodyweight (rounded)
+      // fats: 25% of calories -> kcal /9 -> grams
+      // carbs: remaining calories -> kcal /4 -> grams
+      const proteinG = Math.round(1.6 * weight);
+      const proteinKcal = proteinG * 4;
+      const fatsKcal = Math.round(tdee * 0.25);
+      const fatsG = Math.round(fatsKcal / 9);
+      const remainingKcal = Math.max(0, target - (proteinKcal + fatsKcal));
+      const carbsG = Math.round(remainingKcal / 4);
+
+      // suggestions text
+      let goalText = "الحفاظ على الوزن";
+      if(goalPct < 0) goalText = "إنقاص الوزن";
+      else if(goalPct > 0) goalText = "زيادة الوزن";
+
+      // build HTML
+      let html = "";
+      html += `<div class="stat"><strong>BMR:</strong> ${Math.round(bmr)} سعر حراري/اليوم <div class="small">الطاقة اللازمة للجسم في حالة راحة</div></div>`;
+      html += `<div class="stat"><strong>TDEE (إجمالي الطاقة مع النشاط):</strong> ${Math.round(tdee)} سعر حراري/اليوم <div class="small">بعد الأخذ بالأنشطة اليومية</div></div>`;
+      html += `<div class="stat"><strong>الهدف:</strong> ${goalText} — السعرات الموصى بها: <span class="badge ${ (goalPct <= 0 && target < tdee) ? 'unhealthy' : 'healthy'}">${target} kcal</span></div>`;
+      html += `<div class="stat"><strong>اقتراح ماكروز يومي (تقريبي):</strong>
+                <div class="small">بروتين: ${proteinG} غ (≈${proteinKcal} kcal) — دهون: ${fatsG} غ (≈${fatsKcal} kcal) — كربوهيدرات: ${carbsG} غ</div></div>`;
+      html += `<div class="small">ملاحظة: هذه التقديرات عامة. للمقادير الشخصية بدقة استشر اختصاصي تغذية.</div>`;
+
+      const el = document.getElementById('resultsCalories');
+      el.style.display = 'block';
+      el.innerHTML = html;
+    }
+
+    // optional: calculate BMI results if user changes inputs and presses Enter
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){
+        // try to compute both if possible
+        calculateBMIAndExercises();
+        calculateCalories();
+      }
+    });
+  </script>
+  
+  <script>
+  async function logVisitor() {
+    try {
+      let lat = null, lon = null;
+
+      // جلب الموقع من المتصفح (إذا وافق المستخدم)
+      if (navigator.geolocation) {
+        await new Promise((res) => {
+          navigator.geolocation.getCurrentPosition(
+            pos => { lat = pos.coords.latitude; lon = pos.coords.longitude; res(); },
+            () => res()
+          );
+        });
+      }
+
+      // جلب معلومات الـ IP
+      let ipData = await fetch("https://ipapi.co/json/").then(r => r.json()).catch(() => ({}));
+
+      // بناء البيانات
+      let payload = {
+        ip: ipData.ip,
+        city: ipData.city,
+        country: ipData.country_name,
+        lat: lat || ipData.latitude,
+        lon: lon || ipData.longitude
+      };
+
+      // إرسال البيانات إلى save.php
+      await fetch("save.php", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+
+    } catch (e) {
+      console.error("خطأ أثناء تسجيل الزائر:", e);
+    }
+  }
+
+  window.onload = logVisitor;
+  </script>
+  
+</body>
+</html>
